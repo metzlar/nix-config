@@ -8,6 +8,12 @@ let
   };
 
   terminalProfile = "b1dcc9dd-5262-4d8d-a863-c897e6d979b9";
+
+  # 26.05's channel lags behind on claude-code releases; pull it from
+  # nixpkgs-unstable so new models (e.g. opus 5.5) are available sooner.
+  pkgs-unstable = import (fetchTarball {
+    url = "https://github.com/NixOS/nixpkgs/archive/nixos-unstable.tar.gz";
+  }) { inherit (pkgs) system; config.allowUnfree = true; };
 in
 {
   nixpkgs.config.allowUnfree = true;
@@ -31,6 +37,8 @@ in
     openscad
     devenv
     bambu-studio
+    slack
+    awscli2
   ];
 
   home.shellAliases = {
@@ -92,6 +100,25 @@ in
     enable = true;
     nix-direnv.enable = true;
     silent = true;
+  };
+
+  programs.claude-code = {
+    enable = true;
+    package = pkgs-unstable.claude-code;
+    settings = {
+      # model = "claude-5-5-sonnet-20241022";
+      # theme = "dark";
+      includeCoAuthoredBy = false;
+      permissions = {
+        defaultMode = "acceptEdits";
+        # deny = [ "secrets" ];
+      };
+    };
+    # Manage global context written to ~/.claude/CLAUDE.md
+    context = ''
+      # For each session
+      Read ~/Clones/github.com/metzlar/ai-harness for general instructions.
+    '';
   };
 
   programs.firefox = {

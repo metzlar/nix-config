@@ -75,7 +75,16 @@ in
   };
 
   # Enable CUPS to print documents.
-  services.printing.enable = true;
+  services.printing = {
+    enable = true;
+    drivers = with pkgs; [
+      brlaser
+      brgenml1lpr
+      brgenml1cupswrapper
+      # Add model-specific cups drivers if needed, e.g.:
+      # mfcl3770cdwlpr mfcl3770cdwcupswrapper
+    ];
+  };
 
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
