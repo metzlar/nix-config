@@ -39,6 +39,10 @@ in
     bambu-studio
     slack
     awscli2
+    jq # Used by the Claude Code status line script
+    libreoffice # Office suite (Writer, Calc, Impress, ...)
+    hunspell # Spell checking for LibreOffice
+    hunspellDicts.en_CA
   ];
 
   home.shellAliases = {
@@ -109,6 +113,10 @@ in
       # model = "claude-5-5-sonnet-20241022";
       # theme = "dark";
       includeCoAuthoredBy = false;
+      statusLine = {
+        type = "command";
+        command = "~/Clones/github.com/metzlar/ai-harness/claude/statusline.sh";
+      };
       permissions = {
         defaultMode = "acceptEdits";
         # deny = [ "secrets" ];
@@ -119,6 +127,39 @@ in
       # For each session
       Read ~/Clones/github.com/metzlar/ai-harness for general instructions.
     '';
+  };
+
+  programs.opencode = {
+    enable = true;
+    # Like claude-code, opencode moves faster than the 26.05 channel.
+    package = pkgs-unstable.opencode;
+    # Written to ~/.config/opencode/opencode.json. The claude-agent provider
+    # runs the local Claude Code CLI, so it bills the Claude subscription
+    # that `claude auth login` signed in to. Connect it once with
+    # `opencode auth login claude-agent`.
+    settings = {
+      model = "claude-agent/sonnet";
+      small_model = "claude-agent/haiku";
+      # opencode downloads npm plugins into ~/.cache/opencode on start.
+      plugins = [ "opencode-model-router" ];
+    };
+    # Manage global rules written to ~/.config/opencode/AGENTS.md
+    context = ''
+      # For each session
+      Read ~/Clones/github.com/metzlar/ai-harness for general instructions.
+    '';
+  };
+
+  # opencode-model-router delegates work to @fast/@medium/@heavy subagents.
+  # Point its default "anthropic" preset at the Claude subscription models
+  # instead of the pay-per-token anthropic API provider.
+  xdg.configFile."opencode/opencode-model-router.overrides.jsonc".text = builtins.toJSON {
+    activePreset = "anthropic";
+    presets.anthropic = {
+      fast.model = "claude-agent/haiku";
+      medium.model = "claude-agent/sonnet";
+      heavy.model = "claude-agent/opus";
+    };
   };
 
   programs.firefox = {
