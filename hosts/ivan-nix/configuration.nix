@@ -1,18 +1,10 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
-let
-  homeManager = fetchTarball {
-    url = "https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz";
-  };
-in
 {
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
-    (import "${homeManager}/nixos")
   ];
-
-  home-manager.backupFileExtension = "backup";
 
   # Automatically remove store objects no longer needed by recent generations.
   nix.gc = {
@@ -112,8 +104,6 @@ in
     ];
     shell = pkgs.zsh;
   };
-
-  home-manager.users.ivan = import ./ivan.nix;
 
   # Install firefox.
   programs.firefox.enable = true;

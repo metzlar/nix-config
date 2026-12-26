@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, pkgs-unstable, ... }:
 let
   dracula-zsh = pkgs.fetchFromGitHub {
     owner = "dracula";
@@ -6,20 +6,9 @@ let
     rev = "master";
     hash = "sha256-unPUH3D89gH0j8/kv1Dl+ybR5n8UX0hJ+SuETtgpJOo=";
   };
-
-  terminalProfile = "b1dcc9dd-5262-4d8d-a863-c897e6d979b9";
-
-  # 26.05's channel lags behind on claude-code releases; pull it from
-  # nixpkgs-unstable so new models (e.g. opus 5.5) are available sooner.
-  pkgs-unstable = import (fetchTarball {
-    url = "https://github.com/NixOS/nixpkgs/archive/nixos-unstable.tar.gz";
-  }) { inherit (pkgs) system; config.allowUnfree = true; };
 in
 {
-  nixpkgs.config.allowUnfree = true;
-
   home.username = "ivan";
-  home.homeDirectory = "/home/ivan";
   home.stateVersion = "26.05";
 
   home.sessionVariables = {
@@ -29,20 +18,12 @@ in
   home.packages = with pkgs; [
     git
     htop
-    signal-desktop
-    protonmail-desktop
     nixd # Language server for auto-completion and diagnostics
     nixfmt # Formatter for .nix files
-    gnome-terminal
-    openscad
     devenv
-    bambu-studio
-    slack
     awscli2
     jq # Used by the Claude Code status line script
-    libreoffice # Office suite (Writer, Calc, Impress, ...)
-    hunspell # Spell checking for LibreOffice
-    hunspellDicts.en_CA
+    pkgs-unstable.pi-coding-agent # Provides the `pi` command
   ];
 
   home.shellAliases = {
@@ -108,6 +89,8 @@ in
 
   programs.claude-code = {
     enable = true;
+    # The stable channel lags behind on claude-code releases; use unstable so
+    # new models are available sooner.
     package = pkgs-unstable.claude-code;
     settings = {
       # model = "claude-5-5-sonnet-20241022";
@@ -131,7 +114,7 @@ in
 
   programs.opencode = {
     enable = true;
-    # Like claude-code, opencode moves faster than the 26.05 channel.
+    # Like claude-code, opencode moves faster than the stable channel.
     package = pkgs-unstable.opencode;
     # Written to ~/.config/opencode/opencode.json. The claude-agent provider
     # runs the local Claude Code CLI, so it bills the Claude subscription
@@ -162,12 +145,16 @@ in
     };
   };
 
+  # Global instructions for pi.
+  home.file.".pi/agent/AGENTS.md".text = ''
+    # For each session
+    Read ~/Clones/github.com/metzlar/ai-harness for general instructions.
+  '';
+
   programs.firefox = {
     enable = true;
     profiles = {
       default = {
-        # Reuse the existing Firefox profile so bookmarks and history are kept.
-        path = "elni79cd.default";
         settings = {
           # Reduces the maximum number of concurrent content processes
           "dom.ipc.processCount" = 4;
@@ -225,63 +212,5 @@ in
   services.emacs = {
     enable = true;
     defaultEditor = true; # Sets EDITOR=emacsclient in your user environment
-    client = {
-      enable = true; # Generates an "Emacs (Client)" .desktop item
-      arguments = [ "-c" ]; # Automatically opens a new graphical frame
-    };
   };
-
-  xdg.desktopEntries = {
-    "proton-mail" = {
-      name = "Proton Mail";
-      exec = "proton-mail %U";
-      icon = "protonmail"; # Or specify a path to a custom icon if the default isn't picked up
-      comment = "Proton Mail Desktop Client";
-      categories = [
-        "Network"
-        "Email"
-      ];
-      mimeType = [ "x-scheme-handler/mailto" ];
-      settings = {
-        # Optional: Forces X11 mode if the app screen is blank/flickering under Wayland
-        # Exec = "proton-mail --ozone-platform=x11 %U";
-      };
-    };
-  };
-
-  # Hardship to get gnome-terminal to use Dracula colors
-  dconf.settings = {
-    "org/gnome/terminal/legacy/profiles:" = {
-      default = terminalProfile;
-      list = [ terminalProfile ];
-    };
-
-    "org/gnome/terminal/legacy/profiles:/:${terminalProfile}" = {
-      visible-name = "Dracula";
-
-      use-theme-colors = false;
-      foreground-color = "#F8F8F2";
-      background-color = "#282A36";
-
-      palette = [
-        "#21222C"
-        "#FF5555"
-        "#50FA7B"
-        "#F1FA8C"
-        "#BD93F9"
-        "#FF79C6"
-        "#8BE9FD"
-        "#F8F8F2"
-        "#6272A4"
-        "#FF6E6E"
-        "#69FF94"
-        "#FFFFA5"
-        "#D6ACFF"
-        "#FF92DF"
-        "#A4FFFF"
-        "#FFFFFF"
-      ];
-    };
-  };
-
 }
