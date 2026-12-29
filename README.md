@@ -10,8 +10,8 @@ My Nix configs for NixOS and macOS, in one flake.
 | `home/common.nix` | Home Manager settings shared by both machines |
 | `home/linux.nix`, `home/darwin.nix` | Home Manager settings for one OS |
 
-Clone this repo and `ai-harness` into `~/Clones/github.com/metzlar/`. Claude Code
-and opencode read their instructions from there.
+Clone this repo and `ai-harness` into `~/Clones/github.com/metzlar/`. Claude Code,
+opencode, and Pi read their instructions from there.
 
 ## Apply
 
@@ -27,6 +27,17 @@ Nix only sees files that Git tracks, so `git add` new files before applying.
 
 On macOS, Homebrew apps missing from `hosts/mbp/configuration.nix` are
 uninstalled along with their data each time the config is applied.
+
+## Pi model router
+
+Home Manager installs the [Pi router extension](home/pi/auto-router.ts) on both
+machines. After applying the config, restart Pi, sign in with `/login openai`
+(the router uses `openai`, not `openai-codex`), and select **Auto (fast / strong)**
+in `/model`. Press `Ctrl+S` in the picker to save it as the default for new
+sessions, or run `pi --model router/auto` for one session.
+
+Pi's `settings.json`, credentials, and optional packages such as the mobile
+bridge stay local to each machine.
 
 ## Update
 

@@ -58,6 +58,13 @@
           ./hosts/mbp/configuration.nix
           home-manager-unstable.darwinModules.home-manager
           (homeManagerFor "aarch64-darwin" ./home/darwin.nix)
+          {
+            # Unstable's devenv and nixd do not compile against its current
+            # libgit2 and Nix (December 2026). Remove this once they build again.
+            nixpkgs.overlays = [
+              (_: _: { inherit (nixpkgs.legacyPackages.aarch64-darwin) devenv nixd; })
+            ];
+          }
         ];
       };
     };

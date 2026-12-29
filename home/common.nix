@@ -145,7 +145,10 @@ in
     };
   };
 
-  # Global instructions for pi.
+  # Pi auto-discovers this extension and registers the router/auto model.
+  home.file.".pi/agent/extensions/auto-router.ts".source = ./pi/auto-router.ts;
+
+  # Global instructions for Pi.
   home.file.".pi/agent/AGENTS.md".text = ''
     # For each session
     Read ~/Clones/github.com/metzlar/ai-harness for general instructions.
